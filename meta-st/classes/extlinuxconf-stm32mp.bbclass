@@ -21,6 +21,8 @@
 #                                    Measured in 1/10 of a second.
 # UBOOT_EXTLINUX_DEFAULT_LABEL     - Target to be selected by default after
 #                                    the timeout period
+# UBOOT_EXTLINUX_PROMPT            - Display prompt (0 or 1)
+
 #
 # If there's only one label system will boot automatically and menu won't be
 # created. If you want to use more than one labels, e.g linux and alternate,
@@ -82,8 +84,9 @@ UBOOT_EXTLINUX_FDTDIR ??= "../"
 UBOOT_EXTLINUX_KERNEL_IMAGE ?= "/${KERNEL_IMAGETYPE}"
 UBOOT_EXTLINUX_KERNEL_ARGS ?= "rootwait rw"
 UBOOT_EXTLINUX_TIMEOUT ?= "20"
+UBOOT_EXTLINUX_PROMPT ??= ""
 
-def create_extlinux_file(cfile, labels, data):
+def create_extlinux_file(cfile, labels, config, data):
     """
     Copy/Paste extract of 'do_create_extlinux_config()' function
     from openembedded-core 'uboot-extlinux-config.bbclass' class
@@ -99,9 +102,21 @@ def create_extlinux_file(cfile, labels, data):
             if len(labels.split()) > 1:
                 cfgfile.write('menu title Select the boot mode\n')
 
+            machine_features = localdata.getVar('MACHINE_FEATURES')
+            splashscreen_name = localdata.getVar('UBOOT_EXTLINUX_SPLASH')
+            if 'splashscreen' in machine_features:
+                if not splashscreen_name:
+                    bb.warn('UBOOT_EXTLINUX_SPLASH not defined')
+                else:
+                    cfgfile.write('MENU BACKGROUND /%s.bmp\n' % (splashscreen_name))
+
             timeout =  localdata.getVar('UBOOT_EXTLINUX_TIMEOUT')
             if timeout:
                 cfgfile.write('TIMEOUT %s\n' % (timeout))
+
+            prompt = localdata.getVar('UBOOT_EXTLINUX_PROMPT')
+            if prompt:
+                cfgfile.write('PROMPT %s\n' % (prompt))
 
             if len(labels.split()) > 1:
                 default = None
@@ -156,6 +171,10 @@ def create_extlinux_file(cfile, labels, data):
                     cfgfile.write('LABEL %s\n\tKERNEL %s\n' % (menu_description, kernel_image))
 
                 kernel_args = localdata.getVar('UBOOT_EXTLINUX_KERNEL_ARGS')
+                if config:
+                    kernel_args_config = localdata.getVar('UBOOT_EXTLINUX_KERNEL_ADDONS_ARGS:%s' % config)
+                    if kernel_args_config:
+                        kernel_args = "{} {}".format(kernel_args, kernel_args_config)
 
                 fdtoverlay = localdata.getVar('UBOOT_EXTLINUX_FDTOVERLAYS')
                 if fdtoverlay:
@@ -223,56 +242,64 @@ python do_create_multiextlinux_config() {
             bb.note("UBOOT_EXTLINUX_FIT set to '1'. Skip standard extlinux file creation")
         else:
             bb.note("Create %s/extlinux.conf file for %s labels" % (subdir, labels))
-            create_extlinux_file(cfile, labels, d)
+            create_extlinux_file(cfile, labels, None, d)
 
         # Manage UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG
         extra_extlinuxtargetconfigflag = d.getVarFlags('UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG')
         # The "doc" varflag is special, we don't want to see it here
-        if extra_extlinuxtargetconfigflag:
-            extra_extlinuxtargetconfigflag.pop('doc', None)
-            # Handle new targets and labels append
-            if len(extra_extlinuxtargetconfig.split()) > 0:
-                bb.note("Manage EXTRA target configuration:")
-                for config in extra_extlinuxtargetconfig.split():
-                    # Init extra config vars:
-                    extra_extlinuxlabels = ""
-                    extra_cfile = ""
-                    # Specific case for 'fit' to automate configuration with device tree name
-                    if fit_config == '1':
-                        # Override current 'labels' with 'config' from UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG
-                        # Under such configuration, UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG should contain the
-                        # list of supported device tree file (without '.dtb' suffix) to allow proper extlinux
-                        # file creation for each device tree file.
-                        bb.note(">>> Override default init to allow default extlinux file creation with %s config as extra label." % config)
-                        labels = config
-                        # Update extra config vars for this specific case:
-                        extra_extlinuxlabels = labels
-                        extra_cfile = os.path.join(d.getVar('B'), subdir , config + '_' + 'extlinux.conf')
-                        # Configure dynamically the default menu configuration if there is no specific one configured
-                        if d.getVar('UBOOT_EXTLINUX_DEFAULT_LABEL:%s' % config):
-                            bb.note(">>> Specific configuration for UBOOT_EXTLINUX_DEFAULT_LABEL var detected for %s label: %s" % (config, d.getVar('UBOOT_EXTLINUX_DEFAULT_LABEL:%s' % config)))
-                        else:
-                            bb.note(">>> Set UBOOT_EXTLINUX_DEFAULT_LABEL to %s" % config)
-                            d.setVar('UBOOT_EXTLINUX_DEFAULT_LABEL', config)
+        extra_extlinuxtargetconfigflag.pop('doc', None)
+        # Handle new targets and labels append
+        if len(extra_extlinuxtargetconfig.split()) > 0:
+            bb.note("Manage EXTRA target configuration:")
+            for config in extra_extlinuxtargetconfig.split():
+                # Init extra config vars:
+                extra_extlinuxlabels = ""
+                extra_cfile = ""
+                # Specific case for 'fit' to automate configuration with device tree name
+                if fit_config == '1':
+                    # Override current 'labels' with 'config' from UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG
+                    # Under such configuration, UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG should contain the
+                    # list of supported device tree file (without '.dtb' suffix) to allow proper extlinux
+                    # file creation for each device tree file.
+                    bb.note(">>> Override default init to allow default extlinux file creation with %s config as extra label." % config)
+                    labels = config
+                    # Update extra config vars for this specific case:
+                    extra_extlinuxlabels = labels
+                    extra_cfile = os.path.join(d.getVar('B'), subdir , config + '_' + 'extlinux.conf')
+                    # Configure dynamically the default menu configuration if there is no specific one configured
+                    if d.getVar('UBOOT_EXTLINUX_DEFAULT_LABEL:%s' % config):
+                        bb.note(">>> Specific configuration for UBOOT_EXTLINUX_DEFAULT_LABEL var detected for %s label: %s" % (config, d.getVar('UBOOT_EXTLINUX_DEFAULT_LABEL:%s' % config)))
+                    else:
+                        bb.note(">>> Set UBOOT_EXTLINUX_DEFAULT_LABEL to %s" % config)
+                        d.setVar('UBOOT_EXTLINUX_DEFAULT_LABEL', config)
 
-                    # Append extra configuration if any
-                    for f, v in extra_extlinuxtargetconfigflag.items():
-                        if config == f:
-                            bb.note(">>> Loop for '%s' extra target config." % config)
-                            if len(v.split()) > 0:
-                                bb.note(">>> Set '%s' to extra_extlinuxlabels." % v)
-                                extra_extlinuxlabels = labels + ' ' + v
-                                extra_cfile = os.path.join(d.getVar('B'), subdir , config + '_' + 'extlinux.conf')
-                            else:
-                                bb.note(">>> No extra labels defined, no new config file to create")
-                            break
-                    # Manage new config file creation
-                    if extra_extlinuxlabels != "":
-                        socname_list =  d.getVar('STM32MP_SOC_NAME')
-                        bb.note(">>> Create %s/%s_extlinux.conf file for %s labels" % (subdir, config, extra_extlinuxlabels))
-                        create_extlinux_file(extra_cfile, extra_extlinuxlabels, d)
+                # Append extra configuration if any
+                for f, v in extra_extlinuxtargetconfigflag.items():
+                    if config == f:
+                        bb.note(">>> Loop for '%s' extra target config." % config)
+                        v_expanded = d.expand(v)
+                        if len(v_expanded.split()) > 0:
+                            bb.note(">>> Set '%s' to extra_extlinuxlabels." % v_expanded)
+                            extra_extlinuxlabels = labels + ' ' + v_expanded
+                            extra_cfile = os.path.join(d.getVar('B'), subdir , config + '_' + 'extlinux.conf')
+                        else:
+                            bb.note(">>> No extra labels defined, no new config file to create")
+                        break
+                # Manage new config file creation
+                if extra_extlinuxlabels != "":
+                    socname_list =  d.getVar('STM32MP_SOC_NAME')
+                    if socname_list and len(socname_list.split()) > 0:
+                        for soc in socname_list.split():
+                            if config.find(soc) > -1:
+                                if d.getVar('UBOOT_EXTLINUX_SPLASH:%s' % soc):
+                                    splash = d.getVar('UBOOT_EXTLINUX_SPLASH:%s' % soc)
+                                    bb.note(">>> Specific configuration for SPLASH Screen detected with configuration: %s" % config)
+                                    bb.note(">>> Set UBOOT_EXTLINUX_SPLASH to %s" % splash)
+                                    d.setVar('UBOOT_EXTLINUX_SPLASH', splash)
+                    bb.note(">>> Create %s/%s_extlinux.conf file for %s labels" % (subdir, config, extra_extlinuxlabels))
+                    create_extlinux_file(extra_cfile, extra_extlinuxlabels, config, d)
 }
-addtask create_multiextlinux_config before do_compile
+addtask create_multiextlinux_config before do_compile after do_unpack
 
 do_create_multiextlinux_config[dirs] += "${B}"
 do_create_multiextlinux_config[cleandirs] += "${B}"
@@ -281,7 +308,7 @@ do_create_multiextlinux_config[cleandirs] += "${B}"
 # need to make sure to add each variables to the vardeps list.
 UBOOT_EXTLINUX_TARGET_VARS = "FIT LABELS BOOTPREFIXES TIMEOUT DEFAULT_LABEL TARGETS_EXTRA_CONFIG"
 do_create_multiextlinux_config[vardeps] += "${@' '.join(['UBOOT_EXTLINUX:%s:%s' % (v, l) for v in d.getVar('UBOOT_EXTLINUX_TARGET_VARS').split() for l in d.getVar('UBOOT_EXTLINUX_TARGETS').split()])}"
-UBOOT_EXTLINUX_LABELS_VARS = "CONSOLE MENU_DESCRIPTION ROOT KERNEL_IMAGE FDTDIR FDT KERNEL_ARGS INITRD FIT"
+UBOOT_EXTLINUX_LABELS_VARS = "CONSOLE MENU_DESCRIPTION ROOT KERNEL_IMAGE FDTDIR FDT KERNEL_ARGS INITRD FIT FDTOVERLAYS"
 UBOOT_EXTLINUX_LABELS_CONFIGURED = "${@' '.join(dict.fromkeys(' '.join('%s' % d.getVar('UBOOT_EXTLINUX_LABELS:%s' % o) for o in d.getVar('UBOOT_EXTLINUX_TARGETS').split()).split()))}"
 UBOOT_EXTLINUX_LABELS_CONFIGURED += "${@' '.join(dict.fromkeys(' '.join('%s' % d.getVar('UBOOT_EXTLINUX_TARGETS_EXTRA_CONFIG:%s' % o) for o in d.getVar('UBOOT_EXTLINUX_TARGETS').split()).split()))}"
 do_create_multiextlinux_config[vardeps] += "${@' '.join(['UBOOT_EXTLINUX:%s:%s' % (v, l) for v in d.getVar('UBOOT_EXTLINUX_LABELS_VARS').split() for l in d.getVar('UBOOT_EXTLINUX_LABELS_CONFIGURED').split()])}"

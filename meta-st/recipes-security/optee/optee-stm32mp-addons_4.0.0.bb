@@ -4,9 +4,9 @@ LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://${COREBASE}/meta/files/common-licenses/BSD-3-Clause;md5=550794465ba0ec5312d6919e203a55f9"
 
 SRC_URI = "git://github.com/STMicroelectronics/optee-stm32mp-addons;protocol=https;branch=main"
-SRCREV = "d6521c7d02c43068c524bc66add382d2461e8047"
+SRCREV = "b311703deb0377d85a9d4a9fc1c2fa3fe3c0de61"
 
-PV = "4.0.0.${@bb.utils.contains('MACHINE_FEATURES', 'm33td', 'nocalibration', 'calibration', d)}-${SRCPV}"
+PV = "4.8.0.${@bb.utils.contains('MACHINE_FEATURES', 'm33td', 'nocalibration', 'calibration', d)}-${SRCPV}"
 
 DEPENDS = "virtual-optee-os"
 DEPENDS:stm32mp2aarch32common = " ${@oe.utils.ifelse(d.getVar('MULTILIBS'), 'lib64-virtual-optee-os','')} "
@@ -16,8 +16,6 @@ DEPENDS:append = " python3-cryptography-native "
 DEPENDS:append = " openssl "
 
 inherit python3native systemd
-
-S = "${WORKDIR}/git"
 
 TA_DEV_KIT_DIR      = "${STAGING_INCDIR}/optee/${@bb.utils.contains('TUNE_FEATURES', 'aarch64', 'export-user_ta_arm64', 'export-user_ta', d)}"
 TA_DEV_KIT_DIR_aarch32_aarch64 = "${WORKDIR}/lib64-recipe-sysroot${includedir}/optee/${@bb.utils.contains('TUNE_FEATURES', 'aarch64', 'export-user_ta_arm64', 'export-user_ta_arm32', d)}"

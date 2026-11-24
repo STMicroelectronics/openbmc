@@ -1,13 +1,11 @@
 SUMMARY = "Firmware for DDR PHY on STM32MP"
-LICENSE = "Proprietary"
+LICENSE = "LicenseRef-Proprietary"
 LIC_FILES_CHKSUM = "file://${S}/LICENSE.md;md5=bb8009a40d2aca1844e6eb550bf8a6bc"
 
 SRC_URI = "git://github.com/STMicroelectronics/stm32-ddr-phy-binary.git;protocol=https;branch=main"
 SRCREV = "77447cf214eadf128e487fcb10a4a78cd4ab6d56"
 
 PV = "A2022.11"
-
-S = "${WORKDIR}/git"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 COMPATIBLE_MACHINE = "(stm32mpcommon)"

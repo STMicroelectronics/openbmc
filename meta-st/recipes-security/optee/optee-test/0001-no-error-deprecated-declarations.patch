@@ -5,7 +5,8 @@ Subject: [PATCH] no-error=deprecated-declarations
 
 Signed-off-by: Christophe Priouzeau <christophe.priouzeau@st.com>
 ---
-Upstream-Status: Backport
+Upstream-Status: Inappropriate
+
  CMakeLists.txt | 1 +
  1 file changed, 1 insertion(+)
 

@@ -1,0 +1,22 @@
+Subject: [PATCH] scripts: drop -Wno-graph_child_address (unknown to dtc 1.8)
+
+dtc 1.8 no longer has the graph_child_address check and rejects the
+option with "Unrecognized check name". The external DTC provided by the
+recipe is newer than the dtc embedded in U-Boot, so do not pass it.
+
+Upstream-Status: Inappropriate [OE-core dtc newer than U-Boot scripts/dtc]
+---
+ scripts/Makefile.lib | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/scripts/Makefile.lib b/scripts/Makefile.lib
+--- a/scripts/Makefile.lib
++++ b/scripts/Makefile.lib
+@@ -366,7 +366,6 @@
+ 	-Wno-unit_address_format \
+ 	-Wno-avoid_unnecessary_addr_size \
+ 	-Wno-alias_paths \
+-	-Wno-graph_child_address \
+ 	-Wno-simple_bus_reg \
+ 	-Wno-unique_unit_address \
+ 	-Wno-pci_device_reg

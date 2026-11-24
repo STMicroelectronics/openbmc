@@ -1,0 +1,45 @@
+From a6abfbffe9e2db0e0297e309f19bdd62b1ae0800 Mon Sep 17 00:00:00 2001
+From: Erwan SZYMANSKI <erwan.szymanski@st.com>
+Date: Wed, 26 Nov 2025 15:57:31 +0100
+Subject: [PATCH 2/3] Force USB PD mode to peripheral
+
+Upstream-Status: Inappropriate [Specific configuration]
+
+Change-Id: Id0ecb940e53cd927775999b8734cf574de6f38c9
+---
+ arch/arm64/boot/dts/st/stm32mp257f-ev1.dts | 11 +----------
+ 1 file changed, 1 insertion(+), 10 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts b/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
+index 0a8ee1b29869..39eaebdd51c2 100644
+--- a/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
++++ b/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
+@@ -1017,11 +1017,6 @@
+ 		typec-power-opmode = "1.5A";
+ 		pd-disable;
+ 		self-powered;
+-		port {
+-			typec_ep: endpoint {
+-				remote-endpoint = <&dwc3_ep>;
+-			};
+-		};
+ 	};
+ };
+ 
+@@ -1070,12 +1065,8 @@
+ 
+ 	dwc3: usb@48300000 {
+ 		maximum-speed = "high-speed";
++		role-switch-default-mode = "peripheral";
+ 		usb-role-switch;
+-		port {
+-			dwc3_ep: endpoint {
+-				remote-endpoint = <&typec_ep>;
+-			};
+-		};
+ 	};
+ };
+ 
+-- 
+2.34.1
+

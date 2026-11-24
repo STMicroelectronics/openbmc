@@ -29,14 +29,13 @@ The implementation of *meta-st* we do here is made to re-use programmer tools pr
 
 Once the Yocto build is finished, you can move into *openbmc/build/<name_machine>/tmp/deploy/images/<name_machine>* folder.
 
-Here you can create a folder called *flashlayout* :
-```
-mkdir flashlayout && cd flahlayout
-```
-Then you can now create the eMMC/NOR flashlayout you need in your context.
-Find below 2 examples for *evb-stm32mp257f-ev1* board, one for eMMC and the other one for SPI NOR flash :
+Here you can find a ***flashlayouts*** folder created by *flashlayouts.bb* recipe.
 
-* Flashlayout_emmc.tsv
+It provides examples of TSV file used with EV1 and DK board to flash OpenBMC image compiled. TSV files can be directly added and/or modified under *meta-st/files/flashlayouts/* folder. The recipe will simply copy them in build/deploy folder.
+
+Please find below some examples of TSV files present in the meta-st layer :
+
+* Flashlayout_emmc_stm32mp257f-ev1.tsv
 ```
 #Opt	Id	Name	Type	IP	Offset	Binary
 -	0x01	fsbl-boot	Binary	none	0x0	arm-trusted-firmware/tf-a-stm32mp257f-ev1-optee-programmer-usb.stm32
@@ -47,7 +46,7 @@ P	0x05	fsbla2	Binary	mmc1	boot2	arm-trusted-firmware/tf-a-stm32mp257f-ev1-optee-
 P	0x06	raw	RawImage	mmc1	0x00080200	obmc-phosphor-image-evb-stm32mp257f-ev1.wic
 ```
 
-* Flashlayout_nor.tsv
+* Flashlayout_nor_stm32mp257f-ev1.tsv
 ```
 #Opt	Id	Name	Type	IP	Offset	Binary
 -	0x01	fsbl-boot	Binary	none	0x0	arm-trusted-firmware/tf-a-stm32mp257f-ev1-optee-programmer-usb.stm32
@@ -56,14 +55,9 @@ P	0x06	raw	RawImage	mmc1	0x00080200	obmc-phosphor-image-evb-stm32mp257f-ev1.wic
 P	0x06	raw	RawImage	nor1	0x00000000	obmc-phosphor-image-evb-stm32mp257f-ev1.static.mtd
 ```
 
-Once the right TSV file created, move back in the deploy folder :
+You can use STM32 CubeProgrammer to flash the board :
 ```
-cd ..
-```
-
-You can now use STM32 CubeProgrammer to flash the board :
-```
-STM32_Programmer_CLI -c port=usb1 -w flashlayout/Flashlayout_emmc.tsv
+STM32_Programmer_CLI -c port=usb1 -w flashlayout/Flashlayout_emmc_stm32mp257f-ev1.tsv
 ```
 
 More details at the following links :

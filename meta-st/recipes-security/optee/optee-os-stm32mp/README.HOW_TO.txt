@@ -41,7 +41,7 @@ README_HOW_TO.txt in ../external-dt.
 3. Prepare optee-os source
 --------------------------
 If not already done, extract the sources from Developer Package tarball, for example:
-    $ tar xf en.SOURCES-stm32mp1-*.tar.xz
+    $ tar xf en.SOURCES-stm32mp*-*.tar.xz
 
 In the optee-os source directory (sources/*/##BP##-##PR##),
 you have one optee-os source tarball, the patches and one Makefile:
@@ -56,6 +56,7 @@ Otherwise, to manage optee-os source code without git, you must extract the
 tarball now and apply the patch:
 
     $> tar xf ##BP##-##PR##.tar.xz
+    $> gunzip *.patch.gz
     $> cd ##BP##
     $> tar xf ../fonts.tar.gz
     $> for p in `ls -1 ../*.patch`; do patch -p1 < $p; done
@@ -80,6 +81,7 @@ you have 3 solutions to use git
 4.2 Create Git from tarball
 ---------------------------
     $ tar xf ##BP##-##PR##.tar.xz
+    $ gunzip *.patch.gz
     $ cd ##BP##
     $ test -d .git || git init . && git add . && git commit -m "optee-os source code" && git gc
     $ git checkout -b WORKING
@@ -98,6 +100,7 @@ MANDATORY: You must update sources
     Revision: ##ARCHIVER_COMMUNITY_REVISION##
 
     $ git clone git://github.com/OP-TEE/optee_os.git
+    $ gunzip *.patch.gz
     $ cd optee_os
     $ git checkout -b WORKING ##ARCHIVER_COMMUNITY_REVISION##
     $ tar xf <path to patch>/fonts.tar.gz
@@ -116,6 +119,8 @@ According to your needs, there are 2 propositions to generate optee-os artifacts
 --------------------------------------
 If not already done, extract the artifacts from Starter Package tarball, for example:
     $ tar xf en.FLASH-##MACHINE##-*.tar.xz
+Gunzip the patches if needed
+    $ gunzip *.patch.gz
 Move to Starter Package root folder,
     $ cd <your_starter_package_dir_path>
 Cleanup Starter Package from original optee-os artifacts first
@@ -153,8 +158,8 @@ There are different targets for optee-os compilation:
 
 - Generate optee-os binaries
   Using default configuration, you just need to launch the 'optee' target:
-    $ make -f $PWD/../Makefile.sdk.##MACHINE## clean
-    $ make -f $PWD/../Makefile.sdk.##MACHINE## optee
+    $> make -f $PWD/../Makefile.sdk.##MACHINE## clean
+    $> make -f $PWD/../Makefile.sdk.##MACHINE## optee
   Example below for a specific config:
     $ make -f $PWD/../Makefile.sdk.##MACHINE## CFG_EMBED_DTB_SOURCE_FILE=stm32mp157c-ev1 clean
     $ make -f $PWD/../Makefile.sdk.##MACHINE## CFG_EMBED_DTB_SOURCE_FILE=stm32mp157c-ev1 optee
@@ -163,20 +168,10 @@ There are different targets for optee-os compilation:
 - Generate FIP binaires
   Make sure to have all bootloader binaries (TF-A, U-Boot and optee-os) available in <FIP_DEPLOYDIR_ROOT> folder before launching the build
   Using default configuration, you just need to launch the 'fip' target:
-    $ make -f $PWD/../Makefile.sdk.##MACHINE## fip
+    $> make -f $PWD/../Makefile.sdk.##MACHINE## fip
   Example below for a specific config:
     $ make -f $PWD/../Makefile.sdk.##MACHINE## CFG_EMBED_DTB_SOURCE_FILE=stm32mp157c-ev1 fip
   The build results for this component are available in <FIP_DEPLOYDIR_ROOT>/fip
-
-- Generate all optee-os artifacts in a row
-  Make sure to have all other bootloader binaries (TF-A and U-Boot) available in <FIP_DEPLOYDIR_ROOT> folder before launching the build
-  Using default configuration, you just need to launch the 'all' target:
-    $> make -f $PWD/../Makefile.sdk.##MACHINE## clean
-    $> make -f $PWD/../Makefile.sdk.##MACHINE## all
-  Example below for a specific config:
-    $ make -f $PWD/../Makefile.sdk.##MACHINE## CFG_EMBED_DTB_SOURCE_FILE=stm32mp157c-ev1 clean
-    $ make -f $PWD/../Makefile.sdk.##MACHINE## CFG_EMBED_DTB_SOURCE_FILE=stm32mp157c-ev1 all
-  The build results for this component are available in <DEPLOYDIR> and <FIP_DEPLOYDIR_ROOT>/fip
 
 ---------------------------
 6. Update software on board
@@ -188,7 +183,8 @@ Please use STM32CubeProgrammer and only tick the ssbl-boot and fip partitions (m
 -----------------------------------------------------------------
 If not already done, extract the artifacts from Starter Package tarball, for example:
     # tar xf en.FLASH-stm32mp*-*.tar.xz
-
+Gunzip the patches if needed
+    $ gunzip *.patch.gz
 Move to Starter Package root folder,
     #> cd <your_starter_package_dir_path>
 Cleanup Starter Package from original optee-os artifacts first
@@ -203,6 +199,7 @@ Then the new Starter Package is ready to use for "Image flashing" on board (more
 -------------------------------
     $@E> cd ##BP##-##PR##
     $@E> tar xf ##BP##-##PR##.tar.xz
+    $@E> gunzip *.patch.gz
     $@E> cd ##BP##
     $@E> tar xf ../fonts.tar.gz
     $@E> for p in `ls -1 ../*.patch`; do patch -p1 < $p; done
@@ -212,16 +209,24 @@ Then the new Starter Package is ready to use for "Image flashing" on board (more
     $@P> cd ##BP##-##PR##
     $@P> cd ##BP##
 
+    Help:
+##CASE_stm32mp1##    $@H> make -f $PWD/../Makefile.sdk.stm32mp1 help
+##CASE_stm32mp2##    $@H> make -f $PWD/../Makefile.sdk.stm32mp2 help
+##CASE_stm32mp2-m33td##    $@H> make -f $PWD/../Makefile.sdk.stm32mp2-m33td help
+
 ##CASE_stm32mp1##    "your_board_name" is like stm32mp157f-dk2 or stm32mp135f-mx-mycustomboard
 ##CASE_stm32mp1##    "your_storage_boot_scheme_security" is like optee or opteemin or optee-programmer or opteemin-programmer
+##CASE_stm32mp1##    For runtime binaries
 ##CASE_stm32mp1##    $@C> make -f $PWD/../Makefile.sdk.stm32mp1 OPTEE_CONFIG=<your_storage_boot_scheme_security> CFG_EMBED_DTB_SOURCE_FILE=<your_board_name> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee EXTDT_DIR=<externaldt_path> EXTDT_DIR_OPTEE=<externaldt_optee_path> optee
+##CASE_stm32mp1##    For flashing binaries
+##CASE_stm32mp1##    $@PC> make -f $PWD/../Makefile.sdk.stm32mp1 OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=<your_board_name> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee EXTDT_DIR=<externaldt_path> EXTDT_DIR_OPTEE_SERIAL=<externaldt_optee_path> optee
 ##CASE_stm32mp1##    Example with external dt:
 ##CASE_stm32mp1##      Example for runtime binaries
-##CASE_stm32mp1##        $MP13> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee    CFG_EMBED_DTB_SOURCE_FILE=stm32mp135f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=ca7-td/optee optee
-##CASE_stm32mp1##        $MP15> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=opteemin CFG_EMBED_DTB_SOURCE_FILE=stm32mp157f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=ca7-td/optee optee
+##CASE_stm32mp1##        $MP13> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee    CFG_EMBED_DTB_SOURCE_FILE=stm32mp135f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp1/optee optee
+##CASE_stm32mp1##        $MP15> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=opteemin CFG_EMBED_DTB_SOURCE_FILE=stm32mp157f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp1/optee optee
 ##CASE_stm32mp1##      Example for flashing binaries
-##CASE_stm32mp1##        $MP13> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer    CFG_EMBED_DTB_SOURCE_FILE=stm32mp135f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=ca7-td/optee optee
-##CASE_stm32mp1##        $MP15> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=opteemin-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp157f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=ca7-td/optee optee
+##CASE_stm32mp1##        $MP13> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer    CFG_EMBED_DTB_SOURCE_FILE=stm32mp135f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp1/optee optee
+##CASE_stm32mp1##        $MP15> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=opteemin-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp157f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp1/optee optee
 ##CASE_stm32mp1##    Example with CubeMx devicetree:
 ##CASE_stm32mp1##      Example for runtime binaries
 ##CASE_stm32mp1##        $MP1x> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee    CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE=CA7/DeviceTree/<your_cubemx_project_name>/optee optee
@@ -231,18 +236,21 @@ Then the new Starter Package is ready to use for "Image flashing" on board (more
 ##CASE_stm32mp1##        $MP1x> make -f $PWD/../Makefile.sdk.stm32mp1 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=opteemin-programmer CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE_SERIAL=CA7/DeviceTree/<your_cubemx_project_name>/optee optee
 ##CASE_stm32mp2##    "your_board_name" is like stm32mp257f-dk or stm32mp215f-mx-mycustomboard
 ##CASE_stm32mp2##    "your_storage_boot_scheme_security" is like optee or opteemin
+##CASE_stm32mp2##    For runtime binaries
 ##CASE_stm32mp2##    $@C> make -f $PWD/../Makefile.sdk.stm32mp2 OPTEE_CONFIG=<your_storage_boot_scheme_security> CFG_EMBED_DTB_SOURCE_FILE=<your_board_name> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee EXTDT_DIR=<externaldt_path> EXTDT_DIR_OPTEE=<externaldt_optee_path>  optee
+##CASE_stm32mp2##    For flashing binaries
+##CASE_stm32mp2##    $@PC> make -f $PWD/../Makefile.sdk.stm32mp2 OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=<your_board_name> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee EXTDT_DIR=<externaldt_path> EXTDT_DIR_OPTEE_SERIAL=<externaldt_optee_path>  optee
 ##CASE_stm32mp2##    Support of both type of TA: TA_arm64 and TA_arm32
 ##CASE_stm32mp2##    $ make -f $PWD/../Makefile.sdk.stm32mp2 OPTEE_CONFIG=optee TA32_64=1 CFG_EMBED_DTB_SOURCE_FILE=<your_board_name> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee optee
 ##CASE_stm32mp2##    Example with external dt:
 ##CASE_stm32mp2##      Example for runtime binaries
-##CASE_stm32mp2##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=ca35-td/optee optee
-##CASE_stm32mp2##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=ca35-td/optee optee
-##CASE_stm32mp2##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=ca35-td/optee optee
+##CASE_stm32mp2##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/a35-td/optee optee
+##CASE_stm32mp2##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/a35-td/optee optee
+##CASE_stm32mp2##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/a35-td/optee optee
 ##CASE_stm32mp2##      Example for flashing binaries
-##CASE_stm32mp2##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=ca35-td/optee optee
-##CASE_stm32mp2##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=ca35-td/optee optee
-##CASE_stm32mp2##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=ca35-td/optee optee
+##CASE_stm32mp2##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/a35-td/optee optee
+##CASE_stm32mp2##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/a35-td/optee optee
+##CASE_stm32mp2##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1 EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/a35-td/optee optee
 ##CASE_stm32mp2##    Example with CubeMx devicetree:
 ##CASE_stm32mp2##      Example for runtime binaries
 ##CASE_stm32mp2##        $MP2x> make -f $PWD/../Makefile.sdk.stm32mp2 DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE=CA35/DeviceTree/<your_cubemx_project_name>/optee optee
@@ -255,16 +263,16 @@ Then the new Starter Package is ready to use for "Image flashing" on board (more
 ##CASE_stm32mp2-m33td##    $@PC> make -f $PWD/../Makefile.sdk.stm32mp2-m33td OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=<optee_dt_programmer_name> EXTDT_DIR=<externaldt_path> EXTDT_DIR_OPTEE_SERIAL=<externaldt_optee_programmer_path> DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee optee
 ##CASE_stm32mp2-m33td##    Example with external dt:
 ##CASE_stm32mp2-m33td##      Example for runtime binaries
-##CASE_stm32mp2-m33td##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk-cm33tdcid-ostl-sdcard   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=cm33-td/optee optee
-##CASE_stm32mp2-m33td##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk-cm33tdcid-ostl-sdcard  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=cm33-td/optee optee
-##CASE_stm32mp2-m33td##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1-cm33tdcid-ostl-emmc   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=cm33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk-cm33tdcid-ostl-sdcard   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/m33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk-cm33tdcid-ostl-sdcard  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/m33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1-cm33tdcid-ostl-emmc   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE=stm32mp2/m33-td/optee optee
 ##CASE_stm32mp2-m33td##      Example for flashing binaries
-##CASE_stm32mp2-m33td##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk-cm33tdcid-ostl-serial-ca35tdcid   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=cm33-td/optee optee
-##CASE_stm32mp2-m33td##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk-cm33tdcid-ostl-serial-ca35tdcid  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=cm33-td/optee optee
-##CASE_stm32mp2-m33td##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1-cm33tdcid-ostl-serial-ca35tdcid EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=cm33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP21> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp215-dk-cm33tdcid-ostl-serial-ca35tdcid   EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/m33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP23> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp235f-dk-cm33tdcid-ostl-serial-ca35tdcid  EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/m33-td/optee optee
+##CASE_stm32mp2-m33td##        $MP25> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=stm32mp257f-ev1-cm33tdcid-ostl-serial-ca35tdcid EXTDT_DIR=$EXTDT_DIR EXTDT_DIR_OPTEE_SERIAL=stm32mp2/m33-td/optee optee
 ##CASE_stm32mp2-m33td##    Example with CubeMx devicetree:
 ##CASE_stm32mp2-m33td##      Example for runtime binaries
 ##CASE_stm32mp2-m33td##        $MP2x> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE=CA35/DeviceTree/<your_cubemx_project_name>/optee optee
 ##CASE_stm32mp2-m33td##      Example for flashing binaries
-##CASE_stm32mp2-m33td##        $MP2x> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE_SERIAL=Extern/DeviceTree/<your_cubemx_project_name>/optee optee
+##CASE_stm32mp2-m33td##        $MP2x> make -f $PWD/../Makefile.sdk.stm32mp2-m33td DEPLOYDIR=$FIP_DEPLOYDIR_ROOT/optee OPTEE_CONFIG=optee-programmer CFG_EMBED_DTB_SOURCE_FILE=<your_CUBE_MX_board_name> EXTDT_DIR=<cubemx_output_dir> EXTDT_DIR_OPTEE_SERIAL=ExtMemLoader/DeviceTree/optee optee
 

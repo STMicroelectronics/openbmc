@@ -2,11 +2,11 @@ SUMMARY = "Library for base64 encoding/decoding data"
 DESCRIPTION = "library of ANSI C routines for fast encoding/decoding data into and \
 from a base64-encoded format"
 HOMEPAGE = "https://github.com/libb64/libb64"
-LICENSE = "PD"
+LICENSE = "LicenseRef-PD"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=ce551aad762074c7ab618a0e07a8dca3"
 
 SRC_URI = "git://github.com/libb64/libb64.git;protocol=https;nobranch=1"
-SRCREV="04a1ee7590ebb8a81bbd3854ec141c2d4c2bead9"
+SRCREV = "04a1ee7590ebb8a81bbd3854ec141c2d4c2bead9"
 
 PV = "1.4.1+git${SRCPV}"
 

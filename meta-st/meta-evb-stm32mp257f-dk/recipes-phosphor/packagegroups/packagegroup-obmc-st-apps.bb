@@ -21,7 +21,7 @@ RPROVIDES:${PN}-flash += "virtual-obmc-flash-mgmt"
 RPROVIDES:${PN}-system += "virtual-obmc-system-mgmt"
 
 SUMMARY:${PN}-system = "STM32MP2 board System"
-RDEPENDS:${PN}-system =" \
+RDEPENDS:${PN}-system = " \
         bmcweb \
         webui-vue \
         openocd \

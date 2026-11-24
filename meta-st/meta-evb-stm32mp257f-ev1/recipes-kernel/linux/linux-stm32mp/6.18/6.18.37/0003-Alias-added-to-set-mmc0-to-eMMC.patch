@@ -1,0 +1,28 @@
+From b6b7175ae09b695c051498d9dc8c8caa5d847592 Mon Sep 17 00:00:00 2001
+From: Erwan SZYMANSKI <erwan.szymanski@st.com>
+Date: Wed, 10 Dec 2025 09:59:57 +0100
+Subject: [PATCH 3/3] Alias added to set mmc0 to eMMC
+
+Upstream-Status: Inappropriate [Specific configuration]
+
+Change-Id: Ifab8199acb8932b1ea1c90fe23cd8f44160718ea
+---
+ arch/arm64/boot/dts/st/stm32mp257f-ev1.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts b/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
+index 39eaebdd51c2..ed00973a8780 100644
+--- a/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
++++ b/arch/arm64/boot/dts/st/stm32mp257f-ev1.dts
+@@ -27,6 +27,8 @@
+ 		serial0 = &usart2;
+ 		serial1 = &usart6;
+ 		serial2 = &lpuart1;
++		mmc0 = &sdmmc2;
++		mmc1 = &sdmmc1;
+ 	};
+ 
+ 	chosen {
+-- 
+2.34.1
+

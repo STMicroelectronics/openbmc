@@ -1,0 +1,42 @@
+From a0e4a81f7f0ec19ef2b32571fedd8a7ade7304cf Mon Sep 17 00:00:00 2001
+From: Arnaud Pouliquen <arnaud.pouliquen@foss.st.com>
+Date: Thu, 19 Nov 2026 18:20:12 +0100
+Subject: [PATCH] usb: typec: tcpm: include GPIO consumer header
+
+Both drivers use gpiod_*() helpers and GPIOD_* flags without directly
+including their declarations. They currently rely on transitive
+includes, which can disappear when unrelated configuration options
+change and leave these drivers generating error on build.
+
+Include <linux/gpio/consumer.h> in both drivers.
+
+Upstream-Status: Pending
+
+Change-Id: If264186c8d28d0b4fab41bc78d3e10285088a212
+Signed-off-by: Arnaud Pouliquen <arnaud.pouliquen@foss.st.com>
+---
+
+diff --git a/drivers/usb/typec/tcpm/st_tcpp.c b/drivers/usb/typec/tcpm/st_tcpp.c
+index b4dd256..f292289e 100644
+--- a/drivers/usb/typec/tcpm/st_tcpp.c
++++ b/drivers/usb/typec/tcpm/st_tcpp.c
+@@ -5,6 +5,7 @@
+  * Copyright (C) 2026 STMicroelectronics
+  */
+ 
++#include <linux/gpio/consumer.h>
+ #include <linux/i2c.h>
+ #include <linux/of_irq.h>
+ #include <linux/mutex.h>
+diff --git a/drivers/usb/typec/tcpm/stm32_ucpd.c b/drivers/usb/typec/tcpm/stm32_ucpd.c
+index 556161c..f867ee3 100644
+--- a/drivers/usb/typec/tcpm/stm32_ucpd.c
++++ b/drivers/usb/typec/tcpm/stm32_ucpd.c
+@@ -8,6 +8,7 @@
+ #include <linux/clk.h>
+ #include <linux/delay.h>
+ #include <linux/devm-helpers.h>
++#include <linux/gpio/consumer.h>
+ #include <linux/i2c.h>
+ #include <linux/log2.h>
+ #include <linux/nvmem-consumer.h>

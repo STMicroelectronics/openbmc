@@ -7,9 +7,6 @@ inherit kernel
 inherit external-dt
 inherit multilib_header
 
-# For FIT image to expand properly for UBOOT_CONFIG vars
-include ${@bb.utils.contains('MACHINE_FEATURES', 'fit', 'recipes-bsp/u-boot/u-boot-stm32mp-config.inc', '', d)}
-
 DEPENDS += "openssl-native util-linux-native libyaml-native"
 DEPENDS += "unifdef-native bison-native rsync-native"
 
@@ -66,7 +63,7 @@ do_configure:append() {
         if [ ! -z ${KERNEL_EXTERNAL_DEFCONFIG} ];
         then
             bbnote "Kernel customized: configuration of linux STM by using external DEFCONFIG"
-            install -m 0644 ${WORKDIR}/${KERNEL_EXTERNAL_DEFCONFIG} ${B}/.config
+            install -m 0644 ${UNPACKDIR}/${KERNEL_EXTERNAL_DEFCONFIG} ${B}/.config
             yes '' | oe_runmake -C ${S} O=${B} CC="${KERNEL_CC}" LD="${KERNEL_LD}" oldconfig
         else
             bbwarn "You must specify KERNEL_DEFCONFIG or KERNEL_EXTERNAL_DEFCONFIG"
@@ -79,7 +76,7 @@ do_configure:append() {
         for f in ${KERNEL_CONFIG_FRAGMENTS}
         do
             bbnote "file = $f"
-            # Check if the config fragment was copied into the WORKDIR from
+            # Check if the config fragment was copied into the UNPACKDIR from
             # the OE meta data
             if [ ! -e "$f" ]
             then
@@ -94,7 +91,7 @@ do_configure:append() {
     fi
 
     yes '' | oe_runmake -C ${S} O=${B} CC="${KERNEL_CC}" LD="${KERNEL_LD}" oldconfig
-    #oe_runmake -C ${S} O=${B} savedefconfig && cp ${B}/defconfig ${WORKDIR}/defconfig.saved
+    #oe_runmake -C ${S} O=${B} savedefconfig && cp ${B}/defconfig ${UNPACKDIR}/defconfig.saved
 }
 
 do_compile:prepend() {
@@ -103,6 +100,11 @@ do_compile:prepend() {
         [ -e "${dtb_outputdir}" ] && rm -f ${dtb_outputdir}*.dtb
     fi
 }
+
+# OpenBMC: do_dtbs_check / do_dt_binding_check (and their python3-dtschema-native,
+# python3-yamllint-native dependencies) are not used
+# dtc is still needed by devicetree_dump() (it was brought by the dtschema dependencies)
+DEPENDS += "dtc-native"
 
 # ---------------------------------------------------------------------
 # stub for devicetree which are located on st directory
@@ -133,9 +135,9 @@ correct_buildpaths() {
     done
 }
 # do_install:append() {
-#     # Install KERNEL_IMAGETYPE for kernel-imagebootfs package
+#     # Install KERNEL_IMAGETYPE for kernel-image package
 #     install -m 0644 ${KERNEL_OUTPUT_DIR}/${KERNEL_IMAGETYPE} ${D}/${KERNEL_IMAGEDEST}
-
+#
 #     install -d ${D}/${sysconfdir}/modprobe.d
 #     if ${@bb.utils.contains('MACHINE_FEATURES','gpu','true','false',d)}; then
 #         # when ACCEPT_EULA are filled
@@ -149,7 +151,7 @@ correct_buildpaths() {
 #     #modprobe dependencies
 #     install -d ${D}/${sysconfdir}/modprobe.d/
 #     install -m 0644 ${UNPACKDIR}/modprobe.d/* ${D}/${sysconfdir}/modprobe.d/
-
+#
 #     # efi
 #     if ${@bb.utils.contains('MACHINE_FEATURES','efi','true','false',d)}; then
 #         install -d ${D}${EFI_FILES_PATH}
@@ -157,18 +159,31 @@ correct_buildpaths() {
 #         install -d ${D}${EFI_PREFIX}/dtb
 #         install -m 0664 ${D}${EFI_PREFIX}/*.dtb ${D}${EFI_PREFIX}/dtb/
 #     fi
-
+#
 #     # install header for sdk
 #     oe_runmake headers_install INSTALL_HDR_PATH=${D}${prefix}/src/linux-header-${LINUX_VERSION}
 #     # Kernel should not be exporting this header
 #     rm -f ${D}${prefix}/src/linux-header-${LINUX_VERSION}/include/scsi/scsi.h
 #     # The ..install.cmd conflicts between various configure runs
 #     find ${D}${prefix}/src/linux-header-${LINUX_VERSION} -name ..install.cmd | xargs rm -f
-
+#
 #     # correct buildpaths qa
 #     correct_buildpaths
 # }
 # ---------------------------------------------------------------------
+devicetree_dump() {
+    mkdir -p $deployDir/dts
+    cd $deployDir
+    for dtb in $(ls -1 *.dtb);
+    do
+        [ -h $dtb ] && continue
+        dtb_base_name=`basename $dtb .dtb`
+        # generate dtbs
+        dtc -I dtb -O dts -o $deployDir/dts/${dtb_base_name}.dts $dtb
+        # generate yaml
+        dtc -I dts -O yaml -o $deployDir/dts/${dtb_base_name}.yaml $deployDir/dts/${dtb_base_name}.dts  || /bin/true
+    done
+}
 do_deploy:append() {
     if [ ${MODULE_TARBALL_DEPLOY} = "1" ] && (grep -q -i -e '^CONFIG_MODULES=y$' .config); then
         mkdir -p ${D}${root_prefix}/lib
@@ -178,6 +193,7 @@ do_deploy:append() {
     if [ ${KERNEL_CONFIG_DEPLOY} = "1" ] && [ -f "${D}/boot/config-${KERNEL_VERSION}" ]; then
         install -m 0644 ${D}/boot/config-${KERNEL_VERSION} $deployDir
     fi
+    devicetree_dump
 }
 do_deploy[depends] += " virtual/kernel:do_package "
 
@@ -190,14 +206,16 @@ python do_loadaddrcheck() {
         bb.fatal('Missing ST_KERNEL_LOADADDR value for ST kernel build: please define it in your machine.')
 }
 
-PACKAGES =+ "${KERNEL_PACKAGE_NAME}-headers ${KERNEL_PACKAGE_NAME}-imagebootfs"
+PACKAGES =+ "${KERNEL_PACKAGE_NAME}-headers"
 FILES:${KERNEL_PACKAGE_NAME}-headers = "${exec_prefix}/src/linux*"
-# FILES:${KERNEL_PACKAGE_NAME}-image  += "boot/ ${KERNEL_IMAGEDEST}"
-# FILES:${KERNEL_PACKAGE_NAME}-imagebootfs = "boot/*.dtb boot/${KERNEL_IMAGETYPE}"
+FILES:${KERNEL_PACKAGE_NAME}-devicetree += "/${KERNEL_DTBDEST}/*.dtb ${KERNEL_DTBDEST}/*.dtbo"
 FILES:${KERNEL_PACKAGE_NAME}-modules += "${sysconfdir}/modprobe.d"
 
-PACKAGES =+ "${@bb.utils.contains('MACHINE_FEATURES', 'efi', '${KERNEL_PACKAGE_NAME}-imageefi', '', d)} "
-FILES:${KERNEL_PACKAGE_NAME}-imageefi = "${EFI_PREFIX}/dtb/ ${EFI_FILES_PATH}"
+PACKAGES =+ "${@bb.utils.contains('MACHINE_FEATURES', 'efi', '${KERNEL_PACKAGE_NAME}-image-efi', '', d)} "
+FILES:${KERNEL_PACKAGE_NAME}-image-efi = "${EFI_PREFIX}/dtb/ ${EFI_FILES_PATH}"
+
+# Kernel-base if use to install the proper kernel image on file system to save space
+RRECOMMENDS:${KERNEL_PACKAGE_NAME}-base = "${@bb.utils.contains('MACHINE_FEATURES', 'efi', '${KERNEL_PACKAGE_NAME}-image-efi', '${KERNEL_PACKAGE_NAME}-image-${KERNEL_IMAGETYPE}', d)} "
 
 # Avoid QA Issue: contains reference to TMPDIR [buildpaths]
 INSANE_SKIP:${PN} += "buildpaths"

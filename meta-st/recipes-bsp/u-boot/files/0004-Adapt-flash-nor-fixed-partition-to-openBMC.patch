@@ -11,10 +11,10 @@ Change-Id: I469b94d1eec3cd25c40612b965ed33456da35d4e
  1 file changed, 12 insertions(+), 8 deletions(-)
 
 diff --git a/arch/arm/dts/stm32mp257f-ev1-u-boot.dtsi b/arch/arm/dts/stm32mp257f-ev1-u-boot.dtsi
-index 48dd93e9f44..d8491f16816 100644
+index 52aaa8fc002..44d6fad462b 100644
 --- a/arch/arm/dts/stm32mp257f-ev1-u-boot.dtsi
 +++ b/arch/arm/dts/stm32mp257f-ev1-u-boot.dtsi
-@@ -53,16 +53,20 @@
+@@ -52,16 +52,20 @@
  			reg = <0x00100000 0x00400000>;
  		};
  		partition@500000 {

@@ -1,0 +1,50 @@
+From 655cf6522cd75ffc0781f2f4870af2b599d6dae0 Mon Sep 17 00:00:00 2001
+From: Erwan SZYMANSKI <erwan.szymanski@st.com>
+Date: Fri, 12 Dec 2025 11:20:43 +0100
+Subject: [PATCH 2/3] Force USB PD mode to peripheral DK
+
+Upstream-Status: Inappropriate [Specific configuration]
+
+Change-Id: I98c75837a3195a86334dc4ee7cb72d451e0e0352
+---
+ arch/arm64/boot/dts/st/stm32mp257f-dk.dts | 16 ++--------------
+ 1 file changed, 2 insertions(+), 14 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/st/stm32mp257f-dk.dts b/arch/arm64/boot/dts/st/stm32mp257f-dk.dts
+index 4d0be36127c5..cc2296d797ac 100644
+--- a/arch/arm64/boot/dts/st/stm32mp257f-dk.dts
++++ b/arch/arm64/boot/dts/st/stm32mp257f-dk.dts
+@@ -973,13 +973,6 @@
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 
+-			port@0 {
+-				reg = <0>;
+-				typec_hs: endpoint {
+-					remote-endpoint = <&dwc3_ep>;
+-				};
+-			};
+-
+ 			port@1 {
+ 				reg = <1>;
+ 				typec_ss: endpoint {
+@@ -1054,14 +1047,9 @@
+ 	status = "okay";
+ 
+ 	dwc3: usb@48300000 {
+-		phys = <&usb2_phy2>, <&combophy PHY_TYPE_USB3>;
+-		phy-names = "usb2-phy", "usb3-phy";
++		maximum-speed = "high-speed";
++		role-switch-default-mode = "peripheral";
+ 		usb-role-switch;
+-		port {
+-			dwc3_ep: endpoint {
+-				remote-endpoint = <&typec_hs>;
+-			};
+-		};
+ 	};
+ };
+ 
+-- 
+2.34.1
+

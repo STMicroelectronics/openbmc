@@ -16,6 +16,19 @@
                     "/xyz/openbmc_project/sensors/temperature/inlet_cpu",
                     "/xyz/openbmc_project/sensors/temperature/outlet_cpu"
                 ]
+            },
+            {
+                "types":
+                {
+                    "rType": "inventory",
+                    "fType": "leds"
+                },
+                "paths":
+                [
+                    "/xyz/openbmc_project/led/physical/power_status_green",
+                    "/xyz/openbmc_project/led/physical/fault_status_blue",
+                    "/xyz/openbmc_project/led/physical/identify_status_orange"
+                ]
             }
         ]
     }

@@ -34,7 +34,7 @@ done
 update=/run/initramfs/update
 image=/run/initramfs/image-
 
-wdt="-t 1 -T 5"
+wdt="-t 1 -T 15"
 wdrst="-T 15"
 
 # Exclude image-u-boot from the update list
